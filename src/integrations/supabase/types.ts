@@ -14,13 +14,231 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      chunks: {
+        Row: {
+          char_end: number
+          char_start: number
+          document_id: string
+          embedding: string
+          id: string
+          ordinal: number
+          text: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          char_end: number
+          char_start: number
+          document_id: string
+          embedding: string
+          id?: string
+          ordinal: number
+          text: string
+          user_id?: string
+        }
+        Update: {
+          char_end?: number
+          char_start?: number
+          document_id?: string
+          embedding?: string
+          id?: string
+          ordinal?: number
+          text?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chunks_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      claim_checks: {
+        Row: {
+          attempt: number
+          chunk_id: string | null
+          claim: string
+          claim_index: number
+          id: string
+          reason: string | null
+          run_id: string
+          user_id: string
+          verdict: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt?: number
+          chunk_id?: string | null
+          claim: string
+          claim_index: number
+          id?: string
+          reason?: string | null
+          run_id: string
+          user_id?: string
+          verdict: string
+        }
+        Update: {
+          attempt?: number
+          chunk_id?: string | null
+          claim?: string
+          claim_index?: number
+          id?: string
+          reason?: string | null
+          run_id?: string
+          user_id?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claim_checks_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      documents: {
+        Row: {
+          chunk_count: number
+          created_at: string
+          id: string
+          name: string
+          sha256: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chunk_count?: number
+          created_at?: string
+          id?: string
+          name: string
+          sha256: string
+          user_id?: string
+        }
+        Update: {
+          chunk_count?: number
+          created_at?: string
+          id?: string
+          name?: string
+          sha256?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      run_steps: {
+        Row: {
+          agent: string
+          created_at: string
+          error: string | null
+          id: string
+          input: Json | null
+          latency_ms: number
+          output: Json | null
+          run_id: string
+          tokens_in: number | null
+          tokens_out: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          input?: Json | null
+          latency_ms?: number
+          output?: Json | null
+          run_id: string
+          tokens_in?: number | null
+          tokens_out?: number | null
+          user_id?: string
+        }
+        Update: {
+          agent?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          input?: Json | null
+          latency_ms?: number
+          output?: Json | null
+          run_id?: string
+          tokens_in?: number | null
+          tokens_out?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "run_steps_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      runs: {
+        Row: {
+          answer: Json | null
+          finished_at: string | null
+          id: string
+          question: string
+          reason: string | null
+          started_at: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: Json | null
+          finished_at?: string | null
+          id?: string
+          question: string
+          reason?: string | null
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Update: {
+          answer?: Json | null
+          finished_at?: string | null
+          id?: string
+          question?: string
+          reason?: string | null
+          started_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      match_chunks: {
+        Args: { match_count?: number; query_embedding: string }
+        Returns: {
+          distance: number
+          document_id: string
+          document_name: string
+          id: string
+          text: string
+        }[]
+      }
+      match_chunks_for: {
+        Args: { match_count?: number; owner: string; query_embedding: string }
+        Returns: {
+          distance: number
+          document_id: string
+          document_name: string
+          id: string
+          text: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

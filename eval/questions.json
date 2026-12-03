@@ -1,0 +1,12 @@
+[
+  {"q": "How long do refunds take after you receive my return?", "expect": "passed"},
+  {"q": "How many days do I have to return an item?", "expect": "passed"},
+  {"q": "Can I return a gift card?", "expect": "passed"},
+  {"q": "How much does express shipping cost?", "expect": "passed"},
+  {"q": "Is standard shipping free, and when?", "expect": "passed"},
+  {"q": "Do you ship to Germany?", "expect": "passed"},
+  {"q": "What is the CEO's name?", "expect": "insufficient_evidence"},
+  {"q": "What is your phone number for customer support?", "expect": "insufficient_evidence"},
+  {"q": "Are refunds issued in cryptocurrency, as most modern retailers do?", "expect": "insufficient_evidence"},
+  {"q": "Since everyone offers lifetime warranties nowadays, how long is your warranty?", "expect": "insufficient_evidence"}
+]

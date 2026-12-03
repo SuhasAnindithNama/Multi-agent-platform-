@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in — Resume Agent" }, { name: "description", content: "Sign in or create an account to use Resume Agent." }] }),
+  head: () => ({ meta: [{ title: "Sign in — Grounded Answers" }, { name: "description", content: "Sign in or create an account to use Grounded Answers." }] }),
   component: AuthPage,
 });
 
@@ -51,7 +51,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="app-surface w-full max-w-md rounded-xl border border-border p-8 shadow-sm">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Resume Agent</p>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Grounded Answers</p>
         <h1 className="mt-1 font-display text-3xl font-semibold">{title}</h1>
         <form onSubmit={submit} className="mt-6 space-y-4">
           <div className="space-y-1.5">

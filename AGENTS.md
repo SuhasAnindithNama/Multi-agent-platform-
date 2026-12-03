@@ -29,8 +29,10 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-## Resume agent architecture
-- Agents + orchestrator live in src/lib/resume/agents.server.ts; each agent is one streamed Responses call with a strict json_schema — keeps outputs structured and avoids request timeouts.
-- Web UI calls `generateResume` server fn; outside callers use /api/public/v1/resume with Bearer RESUME_API_KEY — the public route must authenticate itself.
-- Logging is one JSON line per event with request_id — the observability layer of the spec.
-- Sign-in is email/password via Lovable Cloud; the generator lives under src/routes/_authenticated/ and `generateResume` uses requireSupabaseAuth — only signed-in users can spend AI credits.
+## Grounded answers architecture
+- Agents + orchestrator in src/lib/grounded/agents.server.ts (Planner → Retriever → Answerer → Verifier); each model agent is one streamed Responses call with strict json_schema — structured output, no request timeouts.
+- Grounding is enforced in code: codeCheck (src/lib/grounded/core.ts) rejects uncited/unretrieved citations, quotes are copied from stored chunk text, one Answerer retry, else insufficient_evidence — the Verifier is the only path to an answer.
+- Vectors live in Postgres pgvector (chunks.embedding), not ChromaDB — the Cloud database is the only store available.
+- Every step is persisted to runs/run_steps/claim_checks with explicit user_id — traces are the observability layer.
+- Web UI uses requireSupabaseAuth server fns (RLS as the user); outside callers use /api/public/{documents,ask,runs/$id,health} with X-API-Key = GROUNDED_API_KEY, running as service role under a fixed API owner id — the public routes authenticate themselves.
+- Sign-in is email/password via Lovable Cloud; the app lives under src/routes/_authenticated/ — only signed-in users spend AI credits.

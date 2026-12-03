@@ -13,7 +13,10 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as ApiPublicV1ResumeRouteImport } from './routes/api/public/v1/resume'
+import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
+import { Route as ApiPublicDocumentsRouteImport } from './routes/api/public/documents'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiPublicRunsIdRouteImport } from './routes/api/public/runs/$id'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -34,9 +37,24 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicV1ResumeRoute = ApiPublicV1ResumeRouteImport.update({
-  id: '/api/public/v1/resume',
-  path: '/api/public/v1/resume',
+const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
+  id: '/api/public/ask',
+  path: '/api/public/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDocumentsRoute = ApiPublicDocumentsRouteImport.update({
+  id: '/api/public/documents',
+  path: '/api/public/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicRunsIdRoute = ApiPublicRunsIdRouteImport.update({
+  id: '/api/public/runs/$id',
+  path: '/api/public/runs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -44,13 +62,19 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/api/public/v1/resume': typeof ApiPublicV1ResumeRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/documents': typeof ApiPublicDocumentsRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/': typeof AuthenticatedIndexRoute
-  '/api/public/v1/resume': typeof ApiPublicV1ResumeRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/documents': typeof ApiPublicDocumentsRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,27 +82,50 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/api/public/v1/resume': typeof ApiPublicV1ResumeRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/documents': typeof ApiPublicDocumentsRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/reset-password' | '/api/public/v1/resume'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/api/public/ask'
+    | '/api/public/documents'
+    | '/api/public/health'
+    | '/api/public/runs/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/reset-password' | '/' | '/api/public/v1/resume'
+  to:
+    | '/auth'
+    | '/reset-password'
+    | '/'
+    | '/api/public/ask'
+    | '/api/public/documents'
+    | '/api/public/health'
+    | '/api/public/runs/$id'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
     | '/_authenticated/'
-    | '/api/public/v1/resume'
+    | '/api/public/ask'
+    | '/api/public/documents'
+    | '/api/public/health'
+    | '/api/public/runs/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  ApiPublicV1ResumeRoute: typeof ApiPublicV1ResumeRoute
+  ApiPublicAskRoute: typeof ApiPublicAskRoute
+  ApiPublicDocumentsRoute: typeof ApiPublicDocumentsRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicRunsIdRoute: typeof ApiPublicRunsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,11 +158,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/v1/resume': {
-      id: '/api/public/v1/resume'
-      path: '/api/public/v1/resume'
-      fullPath: '/api/public/v1/resume'
-      preLoaderRoute: typeof ApiPublicV1ResumeRouteImport
+    '/api/public/ask': {
+      id: '/api/public/ask'
+      path: '/api/public/ask'
+      fullPath: '/api/public/ask'
+      preLoaderRoute: typeof ApiPublicAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/documents': {
+      id: '/api/public/documents'
+      path: '/api/public/documents'
+      fullPath: '/api/public/documents'
+      preLoaderRoute: typeof ApiPublicDocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/runs/$id': {
+      id: '/api/public/runs/$id'
+      path: '/api/public/runs/$id'
+      fullPath: '/api/public/runs/$id'
+      preLoaderRoute: typeof ApiPublicRunsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -136,7 +204,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  ApiPublicV1ResumeRoute: ApiPublicV1ResumeRoute,
+  ApiPublicAskRoute: ApiPublicAskRoute,
+  ApiPublicDocumentsRoute: ApiPublicDocumentsRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicRunsIdRoute: ApiPublicRunsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

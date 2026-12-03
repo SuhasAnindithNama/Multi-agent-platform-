@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796339617957,
+      "tag": "0000_grounded_answers",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796339768137,
+      "tag": "0001_match_chunks_for_owner",
+      "breakpoints": true
+    }
+  ]
 }
