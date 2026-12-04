@@ -33,6 +33,8 @@ Both workflows reuse the same Planner, Retriever, Answerer and Verifier function
 ## Model providers
 `LLM_PROVIDER=gateway` (default) uses the Lovable AI Gateway. `LLM_PROVIDER=anthropic` calls the Anthropic Messages API directly with `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL`; if either is missing, requests fail with a clear error and do not fall back to the gateway. Both providers use the same JSON contract, the same one retry on invalid JSON, and the same Verifier. Embeddings always use the gateway. Each run records `provider`, `model` and `workflow`.
 
+**Current configuration.** The published app runs with `LLM_PROVIDER=anthropic` and `ANTHROPIC_MODEL=claude-haiku-4-5`; embeddings still use the gateway, so the vectors already stored for uploaded documents stay compatible. A self-hosted container reads the same two settings from its own `.env`, which is why `.env.example` ships pre-filled with them.
+
 ## API (header `X-API-Key: $GROUNDED_API_KEY`)
 | Method | Path | Returns |
 |---|---|---|
@@ -63,6 +65,8 @@ Web users sign in with the same accounts as the hosted app and see the same docu
 
 ## Eval
 `BASE_URL=... GROUNDED_API_KEY=... bun eval/run.ts` runs 15 questions over `eval/docs` (10 answerable, 3 unanswerable, 2 compare). It prints a pass/fail table, writes `eval/results.json` (date, provider, model, per-question results), and regenerates the section below from that file.
+
+The table below is the run recorded in `eval/results.json`: provider `gateway`, model `openai/gpt-6.1-sol`. It has not been re-run since the published app switched to Anthropic `claude-haiku-4-5`, so it does not describe Claude's output.
 
 ## Eval results
 <!-- EVAL:START -->
