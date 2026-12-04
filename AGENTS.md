@@ -32,6 +32,7 @@ use the editor.
 ## Grounded answers architecture
 - Agents + orchestrator in src/lib/grounded/agents.server.ts (Planner → Retriever → Answerer → Verifier); each model agent is one streamed Responses call with strict json_schema — structured output, no request timeouts.
 - Grounding is enforced in code: codeCheck (src/lib/grounded/core.ts) rejects uncited/unretrieved citations, quotes are copied from stored chunk text, one Answerer retry, else insufficient_evidence — the Verifier is the only path to an answer.
+- Self-hosted Docker uses Lovable Cloud over HTTPS (no local DB); without SUPABASE_SERVICE_ROLE_KEY the public API signs in as GROUNDED_API_USER_* and runs under RLS, and AI uses own keys (LLM_PROVIDER=anthropic, EMBED_PROVIDER=google with gemini-embedding-2 to keep stored vectors compatible) — LOVABLE_API_KEY and the service role key cannot leave Lovable.
 - Vectors live in Postgres pgvector (chunks.embedding), not ChromaDB — the Cloud database is the only store available.
 - Every step is persisted to runs/run_steps/claim_checks with explicit user_id — traces are the observability layer.
 - Web UI uses requireSupabaseAuth server fns (RLS as the user); outside callers use /api/public/{documents,ask,runs/$id,health} with X-API-Key = GROUNDED_API_KEY, running as service role under a fixed API owner id — the public routes authenticate themselves.

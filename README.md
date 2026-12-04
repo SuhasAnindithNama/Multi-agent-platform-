@@ -42,18 +42,21 @@ Both workflows reuse the same Planner, Retriever, Answerer and Verifier function
 | GET | /api/public/runs/{id} | run (with provider, model, workflow), steps, claim checks |
 | GET | /api/public/health | status per dependency |
 
-## Run locally with Docker
+## Run on your own server with Docker
 
-The app's sign-in and data access go through a Supabase-compatible API (`SUPABASE_URL`): Supabase Auth, the Data API, and row-level security with `auth.uid()`. The bundled `db` service is plain Postgres with pgvector. It does not provide that API, so the app still needs `SUPABASE_URL` pointing at a Supabase project (hosted or self-hosted) where the SQL in `drizzle/migrations/` has been applied.
+The container runs only the web app and API. The database, sign-in and vector search stay in Lovable Cloud, reached over HTTPS with the public URL and publishable key (already filled in `.env.example`). There is no local database.
+
+Two things differ from the Lovable-hosted app, because Lovable-only secrets cannot leave Lovable:
+- **AI keys:** bring your own. Agents use Anthropic (`LLM_PROVIDER=anthropic`, `ANTHROPIC_MODEL=claude-haiku-4-5`); embeddings use Google's `gemini-embedding-2` (`EMBED_PROVIDER=google`, `GOOGLE_API_KEY` from Google AI Studio), the same model and 3072-dim size the hosted app stores.
+- **Outside API identity:** without the service role key, `/api/public/*` signs in as a normal app account (`GROUNDED_API_USER_EMAIL` / `GROUNDED_API_USER_PASSWORD`) and runs under row-level security. Create that account with Sign up in the app and confirm its email first. Documents uploaded through the Lovable-hosted API belong to a different owner and are not visible to it.
 
 ```bash
-cp .env.example .env          # fill in every value
-docker compose build
-docker compose up -d
+cp .env.example .env          # fill in the keys and the API account
+docker compose up -d --build
 curl http://localhost:3000/api/public/health
 ```
 
-The Docker files are written for self-hosting but have not been built or run by the author, and nothing here is deployed anywhere except the Lovable-hosted app above.
+Web users sign in with the same accounts as the hosted app and see the same documents. Confirmation and password-reset emails link to the Lovable-hosted URL.
 
 ## Tests
 `bun run test` runs vitest: chunking, the citation code check, provider selection, compare citation rejection, and one retry on an invalid model response.

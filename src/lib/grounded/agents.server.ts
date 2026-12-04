@@ -100,11 +100,40 @@ export async function callModel<T>(raw: RawCall, name: string, instructions: str
   throw new Error(`${name} returned invalid JSON twice: ${last}`);
 }
 
+/** EMBED_PROVIDER = "gateway" (default) | "google". Both run gemini-embedding-2 at its native 3072 dims, so stored vectors stay comparable. Never falls back silently. */
+export type EmbedChoice = { provider: "gateway" } | { provider: "google"; apiKey: string };
+export function selectEmbedder(env: Record<string, string | undefined> = process.env): EmbedChoice {
+  const p = (env["EMBED_PROVIDER"] ?? "").trim().toLowerCase() || "gateway";
+  if (p === "gateway") return { provider: "gateway" };
+  if (p === "google") {
+    const apiKey = env["GOOGLE_API_KEY"]?.trim();
+    if (!apiKey) throw new ConfigError("EMBED_PROVIDER is \"google\" but GOOGLE_API_KEY is not set.");
+    return { provider: "google", apiKey };
+  }
+  throw new ConfigError(`Unknown EMBED_PROVIDER "${p}". Use "gateway" or "google".`);
+}
+
+async function googleEmbed(apiKey: string, texts: string[]): Promise<number[][]> {
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-2:batchEmbedContents", {
+    method: "POST",
+    headers: { "x-goog-api-key": apiKey, "content-type": "application/json" },
+    body: JSON.stringify({ requests: texts.map((t) => ({ model: "models/gemini-embedding-2", content: { parts: [{ text: t }] } })) }),
+  });
+  if (!res.ok) throw new Error(`Google embeddings failed [${res.status}]: ${await res.text()}`);
+  const j = (await res.json()) as { embeddings: { values: number[] }[] };
+  return j.embeddings.map((e) => e.values);
+}
+
 async function embed(texts: string[]): Promise<number[][]> {
+  const choice = selectEmbedder();
   const out: number[][] = [];
   for (let i = 0; i < texts.length; i += 50) {
-    const r = await generateEmbeddings({ model: EMBED_MODEL, input: texts.slice(i, i + 50) });
-    out.push(...r.data.map((d) => d.embedding as number[]));
+    const batch = texts.slice(i, i + 50);
+    if (choice.provider === "google") out.push(...(await googleEmbed(choice.apiKey, batch)));
+    else {
+      const r = await generateEmbeddings({ model: EMBED_MODEL, input: batch });
+      out.push(...r.data.map((d) => d.embedding as number[]));
+    }
   }
   return out;
 }

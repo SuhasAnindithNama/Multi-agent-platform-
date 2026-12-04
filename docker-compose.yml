@@ -1,34 +1,19 @@
+# Runs the app on your own server. The database, sign-in and vector search stay in
+# Lovable Cloud (reached over HTTPS via SUPABASE_URL) — there is no local database.
 services:
   app:
     build:
       context: .
       args:
-        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
-        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
-        VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set VITE_SUPABASE_URL in .env}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?set VITE_SUPABASE_PUBLISHABLE_KEY in .env}
+        VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID:?set VITE_SUPABASE_PROJECT_ID in .env}
     env_file: .env
+    restart: unless-stopped
     ports:
-      - "3000:3000"
-    depends_on:
-      db:
-        condition: service_healthy
-
-  # Postgres with pgvector. The app reaches its data through the Supabase API
-  # (SUPABASE_URL), not a direct connection — see README "Run locally with Docker".
-  db:
-    image: pgvector/pgvector:pg16
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-grounded}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-grounded}
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
+      - "${PORT:-3000}:3000"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-grounded}"]
-      interval: 5s
-      retries: 10
-
-volumes:
-  pgdata:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/public/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

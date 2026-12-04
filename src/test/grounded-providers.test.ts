@@ -6,7 +6,7 @@ vi.mock("@lovable.dev/ai-gateway", () => ({
   streamResponse: vi.fn(),
 }));
 
-import { ConfigError, MODEL, callModel, selectProvider, type RawCall } from "@/lib/grounded/agents.server";
+import { ConfigError, MODEL, callModel, selectEmbedder, selectProvider, type RawCall } from "@/lib/grounded/agents.server";
 import { codeCheck, labelPassages } from "@/lib/grounded/core";
 
 describe("selectProvider", () => {
@@ -58,5 +58,17 @@ describe("compare workflow citation rejection", () => {
       { claim: "uncited difference", citations: [] },
     ], labels);
     expect(v.map((x) => x.ok)).toEqual([true, false, false]);
+  });
+});
+
+describe("selectEmbedder", () => {
+  it("defaults to the gateway", () => {
+    expect(selectEmbedder({})).toEqual({ provider: "gateway" });
+  });
+  it("uses Google with GOOGLE_API_KEY", () => {
+    expect(selectEmbedder({ EMBED_PROVIDER: "google", GOOGLE_API_KEY: "g" })).toEqual({ provider: "google", apiKey: "g" });
+  });
+  it("fails instead of falling back when GOOGLE_API_KEY is missing", () => {
+    expect(() => selectEmbedder({ EMBED_PROVIDER: "google" })).toThrow(/GOOGLE_API_KEY/);
   });
 });
