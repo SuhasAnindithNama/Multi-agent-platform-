@@ -35,4 +35,7 @@ use the editor.
 - Vectors live in Postgres pgvector (chunks.embedding), not ChromaDB — the Cloud database is the only store available.
 - Every step is persisted to runs/run_steps/claim_checks with explicit user_id — traces are the observability layer.
 - Web UI uses requireSupabaseAuth server fns (RLS as the user); outside callers use /api/public/{documents,ask,runs/$id,health} with X-API-Key = GROUNDED_API_KEY, running as service role under a fixed API owner id — the public routes authenticate themselves.
+- Model provider is chosen per request by selectProvider() from LLM_PROVIDER (gateway default | anthropic); anthropic requires ANTHROPIC_API_KEY + ANTHROPIC_MODEL and never falls back — embeddings always use the gateway.
+- Ask and compare share the same planner/retriever/answerAndVerify functions; runs and run_steps record workflow, runs record provider/model — do not fork agent code per workflow.
+- README "Eval results" is generated from eval/results.json by eval/readme.ts — never hand-write eval numbers.
 - Sign-in is email/password via Lovable Cloud; the app lives under src/routes/_authenticated/ — only signed-in users spend AI credits.

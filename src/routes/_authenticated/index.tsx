@@ -5,8 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { askQuestion, deleteDocument, getRun, listDocuments, listRuns, uploadDocument } from "@/lib/grounded.functions";
-import type { AskResult } from "@/lib/grounded/core";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { askQuestion, compareDocuments, deleteDocument, getRun, listDocuments, listRuns, uploadDocument } from "@/lib/grounded.functions";
+import type { AnswerClaim, CompareAnswer } from "@/lib/grounded/core";
 
 export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
@@ -35,6 +36,13 @@ function Home() {
     mutationFn: askFn,
     onSuccess: (r) => { setRunId(r.run_id); qc.invalidateQueries({ queryKey: ["runs"] }); },
   });
+  const [cmp, setCmp] = useState({ question: "", document_a: "", document_b: "" });
+  const compareFn = useServerFn(compareDocuments);
+  const comp = useMutation({
+    mutationFn: compareFn,
+    onSuccess: (r) => { setRunId(r.run_id); qc.invalidateQueries({ queryKey: ["runs"] }); },
+  });
+  const pending = ask.isPending || comp.isPending;
   const hasDocs = (docs.data?.length ?? 0) > 0;
 
   return (
@@ -69,6 +77,12 @@ function Home() {
         </aside>
 
         <section className="min-w-0 space-y-6">
+          <Tabs defaultValue="ask">
+          <TabsList>
+            <TabsTrigger value="ask">Ask</TabsTrigger>
+            <TabsTrigger value="compare">Compare</TabsTrigger>
+          </TabsList>
+          <TabsContent value="ask">
           <div className="app-surface space-y-3 rounded-md border border-border p-5">
             <label htmlFor="q" className="font-display text-xl">Ask a question</label>
             <Textarea id="q" rows={3} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder={hasDocs ? "e.g. How long do refunds take?" : "Upload a document first"} />
@@ -76,18 +90,44 @@ function Home() {
               <ol className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
                 {AGENTS.map((a, i) => (
                   <li key={a} className="flex items-center gap-1.5">
-                    <span className={`rounded-full border px-2.5 py-0.5 ${ask.isPending ? "border-accent animate-pulse" : "border-border text-muted-foreground"}`}>{a}</span>
+                    <span className={`rounded-full border px-2.5 py-0.5 ${pending ? "border-accent animate-pulse" : "border-border text-muted-foreground"}`}>{a}</span>
                     {i < AGENTS.length - 1 && <span className="text-muted-foreground">→</span>}
                   </li>
                 ))}
               </ol>
-              <Button disabled={ask.isPending || question.trim().length < 3 || !hasDocs} onClick={() => ask.mutate({ data: { question } })}>
+              <Button disabled={pending || question.trim().length < 3 || !hasDocs} onClick={() => ask.mutate({ data: { question } })}>
                 {ask.isPending ? "Agents working…" : "Ask"}
               </Button>
             </div>
             {ask.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
           </div>
-          {runId ? <RunView id={runId} fresh={ask.data?.run_id === runId ? ask.data : undefined} /> : (
+          </TabsContent>
+          <TabsContent value="compare">
+            <div className="app-surface space-y-3 rounded-md border border-border p-5">
+              <p className="font-display text-xl">Compare two documents</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(["document_a", "document_b"] as const).map((k, i) => (
+                  <label key={k} className="space-y-1 text-sm">
+                    <span className="font-mono text-xs uppercase text-muted-foreground">Document {i === 0 ? "A" : "B"}</span>
+                    <select aria-label={`Document ${i === 0 ? "A" : "B"}`} className="w-full rounded-md border border-input bg-background px-3 py-2" value={cmp[k]} onChange={(e) => setCmp({ ...cmp, [k]: e.target.value })}>
+                      <option value="">Choose…</option>
+                      {(docs.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <Textarea aria-label="Comparison question" rows={2} value={cmp.question} onChange={(e) => setCmp({ ...cmp, question: e.target.value })} placeholder="e.g. How do the two policies differ on refund timing?" />
+              <div className="flex justify-end">
+                <Button disabled={pending || cmp.question.trim().length < 3 || !cmp.document_a || !cmp.document_b || cmp.document_a === cmp.document_b} onClick={() => comp.mutate({ data: cmp })}>
+                  {comp.isPending ? "Agents working…" : "Compare"}
+                </Button>
+              </div>
+              {cmp.document_a && cmp.document_a === cmp.document_b && <p className="text-sm text-muted-foreground">Pick two different documents.</p>}
+              {comp.isError && <p className="text-sm text-destructive">Something went wrong. Please try again.</p>}
+            </div>
+          </TabsContent>
+          </Tabs>
+          {runId ? <RunView key={runId} id={runId} /> : (
             <div className="app-surface rounded-md border border-dashed border-border p-10 text-center">
               <p className="font-display text-2xl">Answers appear here — only with citations</p>
               <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">The Verifier checks every claim against the passage it cites. Unsupported claims are dropped, and if the documents can't answer, you'll be told so instead of getting a guess.</p>
@@ -134,14 +174,15 @@ function Documents({ docs, loading }: { docs: Doc[]; loading: boolean }) {
   );
 }
 
-function RunView({ id, fresh }: { id: string; fresh?: AskResult | undefined }) {
+function RunView({ id }: { id: string }) {
   const fn = useServerFn(getRun);
   const q = useQuery({ queryKey: ["run", id], queryFn: () => fn({ data: { id } }) });
-  const [open, setOpen] = useState<string | null>(null);
   if (q.isLoading) return <p className="text-sm text-muted-foreground">Loading run…</p>;
   if (!q.data) return <p className="text-sm text-muted-foreground">Run not found.</p>;
   const { run, steps, claim_checks } = q.data;
-  const answer = (fresh?.answer ?? run.answer ?? []) as AskResult["answer"];
+  const isCompare = run.workflow === "compare";
+  const askAnswer = (!isCompare && Array.isArray(run.answer) ? run.answer : []) as unknown as AnswerClaim[];
+  const cmpAnswer = (isCompare && run.answer && !Array.isArray(run.answer) ? run.answer : { agreements: [], differences: [] }) as unknown as CompareAnswer;
   const total = steps.reduce((s, x) => s + x.latency_ms, 0);
   return (
     <div className="space-y-6">
@@ -149,23 +190,15 @@ function RunView({ id, fresh }: { id: string; fresh?: AskResult | undefined }) {
         <span className={`inline-block rounded-full border px-3 py-0.5 font-mono text-xs uppercase ${statusTone(run.status)}`}>{STATUS_LABEL[run.status] ?? run.status}</span>
         <h2 className="font-display text-2xl">{run.question}</h2>
         {run.reason && <p className="text-sm text-muted-foreground">{run.reason}</p>}
+        <p className="font-mono text-xs text-muted-foreground">{isCompare ? "compare" : "ask"} · {run.provider ?? "gateway"} · {run.model ?? "—"}</p>
       </div>
-      {answer.length > 0 && (
-        <article className="app-surface space-y-4 rounded-md border border-border p-6">
-          {answer.map((c, i) => (
-            <div key={i} className="space-y-1.5">
-              <p className="leading-relaxed">{c.claim}{" "}
-                {c.citations.map((ct, j) => (
-                  <button key={j} onClick={() => setOpen(open === `${i}-${j}` ? null : `${i}-${j}`)} className="ml-0.5 rounded-sm border border-primary px-1 align-super font-mono text-[10px] text-primary">{ct.document}</button>
-                ))}
-              </p>
-              {c.citations.map((ct, j) => open === `${i}-${j}` && (
-                <blockquote key={j} className="border-l-2 border-primary pl-3 text-sm text-muted-foreground whitespace-pre-wrap">{ct.quote}</blockquote>
-              ))}
-            </div>
-          ))}
-        </article>
-      )}
+      {!isCompare && askAnswer.length > 0 && <Claims items={askAnswer} />}
+      {isCompare && (["agreements", "differences"] as const).map((k) => cmpAnswer[k].length > 0 && (
+        <div key={k} className="space-y-2">
+          <h3 className="font-mono text-xs uppercase tracking-widest text-primary">{k === "agreements" ? "Agreements" : "Differences"}</h3>
+          <Claims items={cmpAnswer[k]} />
+        </div>
+      ))}
       <div className="space-y-2">
         <h3 className="font-mono text-xs uppercase tracking-widest text-primary">Trace · {(total / 1000).toFixed(1)}s</h3>
         <ul className="space-y-1">
@@ -191,6 +224,26 @@ function RunView({ id, fresh }: { id: string; fresh?: AskResult | undefined }) {
         </div>
       )}
     </div>
+  );
+}
+
+function Claims({ items }: { items: AnswerClaim[] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <article className="app-surface space-y-4 rounded-md border border-border p-6">
+      {items.map((c, i) => (
+        <div key={i} className="space-y-1.5">
+          <p className="leading-relaxed">{c.claim}{" "}
+            {c.citations.map((ct, j) => (
+              <button key={j} onClick={() => setOpen(open === `${i}-${j}` ? null : `${i}-${j}`)} className="ml-0.5 rounded-sm border border-primary px-1 align-super font-mono text-[10px] text-primary">{ct.document}</button>
+            ))}
+          </p>
+          {c.citations.map((ct, j) => open === `${i}-${j}` && (
+            <blockquote key={j} className="border-l-2 border-primary pl-3 text-sm text-muted-foreground whitespace-pre-wrap">{ct.quote}</blockquote>
+          ))}
+        </div>
+      ))}
+    </article>
   );
 }
 

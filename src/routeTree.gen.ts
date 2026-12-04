@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
+import { Route as ApiPublicCompareRouteImport } from './routes/api/public/compare'
 import { Route as ApiPublicDocumentsRouteImport } from './routes/api/public/documents'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicRunsIdRouteImport } from './routes/api/public/runs/$id'
@@ -42,6 +43,11 @@ const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
   path: '/api/public/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCompareRoute = ApiPublicCompareRouteImport.update({
+  id: '/api/public/compare',
+  path: '/api/public/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDocumentsRoute = ApiPublicDocumentsRouteImport.update({
   id: '/api/public/documents',
   path: '/api/public/documents',
@@ -63,6 +69,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/compare': typeof ApiPublicCompareRoute
   '/api/public/documents': typeof ApiPublicDocumentsRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
@@ -72,6 +79,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/': typeof AuthenticatedIndexRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/compare': typeof ApiPublicCompareRoute
   '/api/public/documents': typeof ApiPublicDocumentsRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
@@ -83,6 +91,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/compare': typeof ApiPublicCompareRoute
   '/api/public/documents': typeof ApiPublicDocumentsRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/runs/$id': typeof ApiPublicRunsIdRoute
@@ -94,6 +103,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/reset-password'
     | '/api/public/ask'
+    | '/api/public/compare'
     | '/api/public/documents'
     | '/api/public/health'
     | '/api/public/runs/$id'
@@ -103,6 +113,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/'
     | '/api/public/ask'
+    | '/api/public/compare'
     | '/api/public/documents'
     | '/api/public/health'
     | '/api/public/runs/$id'
@@ -113,6 +124,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/'
     | '/api/public/ask'
+    | '/api/public/compare'
     | '/api/public/documents'
     | '/api/public/health'
     | '/api/public/runs/$id'
@@ -123,6 +135,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
+  ApiPublicCompareRoute: typeof ApiPublicCompareRoute
   ApiPublicDocumentsRoute: typeof ApiPublicDocumentsRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicRunsIdRoute: typeof ApiPublicRunsIdRoute
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/compare': {
+      id: '/api/public/compare'
+      path: '/api/public/compare'
+      fullPath: '/api/public/compare'
+      preLoaderRoute: typeof ApiPublicCompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/documents': {
       id: '/api/public/documents'
       path: '/api/public/documents'
@@ -205,6 +225,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
+  ApiPublicCompareRoute: ApiPublicCompareRoute,
   ApiPublicDocumentsRoute: ApiPublicDocumentsRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicRunsIdRoute: ApiPublicRunsIdRoute,

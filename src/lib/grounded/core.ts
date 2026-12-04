@@ -57,3 +57,39 @@ export type AskResult = {
   answer: AnswerClaim[];
   reason?: string;
 };
+
+export const compareSchema = z.object({
+  question: z.string().trim().min(3).max(2000),
+  document_a: z.string().uuid(),
+  document_b: z.string().uuid(),
+}).refine((d) => d.document_a !== d.document_b, "Pick two different documents");
+
+export type CompareAnswer = { agreements: AnswerClaim[]; differences: AnswerClaim[] };
+export type CompareResult = {
+  run_id: string;
+  status: AskResult["status"];
+  answer: CompareAnswer;
+  reason?: string;
+};
+
+export type LabeledPassage<P> = P & { label: string };
+/** Labels passages P1..Pn across both documents; only these labels count as retrieved for the code check. */
+export function labelPassages<P>(groups: P[][]): LabeledPassage<P>[] {
+  return groups.flat().map((p, i) => ({ ...p, label: `P${i + 1}` }));
+}
+
+/** Minimal structural check of a model's JSON against the schema's top-level required keys. */
+export function matchesShape(value: unknown, schema: { required?: unknown; properties?: unknown }): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const req = Array.isArray(schema.required) ? (schema.required as string[]) : [];
+  const props = (schema.properties ?? {}) as Record<string, { type?: string }>;
+  return req.every((k) => {
+    const v = (value as Record<string, unknown>)[k];
+    const t = props[k]?.type;
+    if (v === undefined) return false;
+    if (t === "array") return Array.isArray(v);
+    if (t === "integer") return Number.isInteger(v);
+    if (t === "object") return typeof v === "object" && v !== null;
+    return t ? typeof v === t : true;
+  });
+}

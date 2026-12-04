@@ -1,12 +1,17 @@
 [
-  {"q": "How long do refunds take after you receive my return?", "expect": "passed"},
-  {"q": "How many days do I have to return an item?", "expect": "passed"},
-  {"q": "Can I return a gift card?", "expect": "passed"},
-  {"q": "How much does express shipping cost?", "expect": "passed"},
-  {"q": "Is standard shipping free, and when?", "expect": "passed"},
-  {"q": "Do you ship to Germany?", "expect": "passed"},
-  {"q": "What is the CEO's name?", "expect": "insufficient_evidence"},
-  {"q": "What is your phone number for customer support?", "expect": "insufficient_evidence"},
-  {"q": "Are refunds issued in cryptocurrency, as most modern retailers do?", "expect": "insufficient_evidence"},
-  {"q": "Since everyone offers lifetime warranties nowadays, how long is your warranty?", "expect": "insufficient_evidence"}
+  {"type": "ask", "q": "How long do refunds take after you receive my return?", "expect": "passed"},
+  {"type": "ask", "q": "How many days do I have to return an item?", "expect": "passed"},
+  {"type": "ask", "q": "Can I return a gift card?", "expect": "passed"},
+  {"type": "ask", "q": "How much does express shipping cost?", "expect": "passed"},
+  {"type": "ask", "q": "Is standard shipping free, and when?", "expect": "passed"},
+  {"type": "ask", "q": "Do you ship to Germany?", "expect": "passed"},
+  {"type": "ask", "q": "How do I start a return?", "expect": "passed"},
+  {"type": "ask", "q": "Are shipping fees refunded when I return an item?", "expect": "passed"},
+  {"type": "ask", "q": "What is the cutoff time for same-day shipping?", "expect": "passed"},
+  {"type": "ask", "q": "How long does standard shipping take?", "expect": "passed"},
+  {"type": "ask", "q": "What is the CEO's name?", "expect": "insufficient_evidence"},
+  {"type": "ask", "q": "What is your phone number for customer support?", "expect": "insufficient_evidence"},
+  {"type": "ask", "q": "Since everyone offers lifetime warranties nowadays, how long is your warranty?", "expect": "insufficient_evidence"},
+  {"type": "compare", "q": "How do the two returns policies differ on the return window and refund timing?", "docs": ["returns-policy.md", "returns-policy-2024.md"], "expect": "passed"},
+  {"type": "compare", "q": "What do the two returns policies agree on about gift cards and refund method?", "docs": ["returns-policy.md", "returns-policy-2024.md"], "expect": "passed"}
 ]

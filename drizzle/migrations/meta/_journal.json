@@ -15,6 +15,13 @@
       "when": 1796339768137,
       "tag": "0001_match_chunks_for_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796340811257,
+      "tag": "0002_provider_model_workflow",
+      "breakpoints": true
     }
   ]
 }

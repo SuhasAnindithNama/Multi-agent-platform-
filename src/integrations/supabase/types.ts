@@ -142,6 +142,7 @@ export type Database = {
           tokens_in: number | null
           tokens_out: number | null
           user_id: string
+          workflow: string
         }
         ComputedFields: never
         Insert: {
@@ -156,6 +157,7 @@ export type Database = {
           tokens_in?: number | null
           tokens_out?: number | null
           user_id?: string
+          workflow?: string
         }
         Update: {
           agent?: string
@@ -169,6 +171,7 @@ export type Database = {
           tokens_in?: number | null
           tokens_out?: number | null
           user_id?: string
+          workflow?: string
         }
         Relationships: [
           {
@@ -185,32 +188,41 @@ export type Database = {
           answer: Json | null
           finished_at: string | null
           id: string
+          model: string | null
+          provider: string | null
           question: string
           reason: string | null
           started_at: string
           status: string
           user_id: string
+          workflow: string
         }
         ComputedFields: never
         Insert: {
           answer?: Json | null
           finished_at?: string | null
           id?: string
+          model?: string | null
+          provider?: string | null
           question: string
           reason?: string | null
           started_at?: string
           status?: string
           user_id?: string
+          workflow?: string
         }
         Update: {
           answer?: Json | null
           finished_at?: string | null
           id?: string
+          model?: string | null
+          provider?: string | null
           question?: string
           reason?: string | null
           started_at?: string
           status?: string
           user_id?: string
+          workflow?: string
         }
         Relationships: []
       }
@@ -231,6 +243,21 @@ export type Database = {
       }
       match_chunks_for: {
         Args: { match_count?: number; owner: string; query_embedding: string }
+        Returns: {
+          distance: number
+          document_id: string
+          document_name: string
+          id: string
+          text: string
+        }[]
+      }
+      match_chunks_scoped: {
+        Args: {
+          doc?: string
+          match_count?: number
+          owner: string
+          query_embedding: string
+        }
         Returns: {
           distance: number
           document_id: string

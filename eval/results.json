@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-03T23:47:39.220Z",
+  "base_url": "https://briefcraft-project-maker.lovable.app",
+  "provider": "gateway",
+  "model": "openai/gpt-6.1-sol",
+  "summary": {
+    "total": 15,
+    "matched_expected": 15,
+    "passed_grounding": 12,
+    "insufficient_evidence": 3,
+    "errors": 0,
+    "claims_dropped_by_verifier": 1
+  },
+  "questions": [
+    {
+      "n": 1,
+      "type": "ask",
+      "question": "How long do refunds take after you receive my return?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "3f43255a-293d-41d6-a981-ab2b7d10de16"
+    },
+    {
+      "n": 2,
+      "type": "ask",
+      "question": "How many days do I have to return an item?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "3bfc9648-ca4e-4a88-bd28-062a0c9ea118"
+    },
+    {
+      "n": 3,
+      "type": "ask",
+      "question": "Can I return a gift card?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "87e90f63-778b-40a6-a133-7bcca2c9c5f9"
+    },
+    {
+      "n": 4,
+      "type": "ask",
+      "question": "How much does express shipping cost?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "3b2859e9-d591-4043-ba6b-6053b962de50"
+    },
+    {
+      "n": 5,
+      "type": "ask",
+      "question": "Is standard shipping free, and when?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 2,
+      "dropped": 0,
+      "run_id": "98becfab-fa88-49de-b1ea-dc0fd7384633"
+    },
+    {
+      "n": 6,
+      "type": "ask",
+      "question": "Do you ship to Germany?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "8c548271-51ea-48bf-a26b-fa920b85ebf5"
+    },
+    {
+      "n": 7,
+      "type": "ask",
+      "question": "How do I start a return?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 2,
+      "dropped": 0,
+      "run_id": "c6fe252b-26eb-4f36-a7b2-da4108443a13"
+    },
+    {
+      "n": 8,
+      "type": "ask",
+      "question": "Are shipping fees refunded when I return an item?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "28831603-bb07-43de-9d1c-29a3c24fbab4"
+    },
+    {
+      "n": 9,
+      "type": "ask",
+      "question": "What is the cutoff time for same-day shipping?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 1,
+      "run_id": "4e603ee7-0b09-484c-bf24-cdc7d19b483c"
+    },
+    {
+      "n": 10,
+      "type": "ask",
+      "question": "How long does standard shipping take?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 1,
+      "dropped": 0,
+      "run_id": "2cd31b62-9352-4012-a87a-5512d85c394e"
+    },
+    {
+      "n": 11,
+      "type": "ask",
+      "question": "What is the CEO's name?",
+      "expected": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "ok": true,
+      "claims": 0,
+      "dropped": 0,
+      "run_id": "e436d265-54d9-41c9-a90a-f080d817994d"
+    },
+    {
+      "n": 12,
+      "type": "ask",
+      "question": "What is your phone number for customer support?",
+      "expected": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "ok": true,
+      "claims": 0,
+      "dropped": 0,
+      "run_id": "d980bcd8-ca97-429c-bb89-ef2dc69c5733"
+    },
+    {
+      "n": 13,
+      "type": "ask",
+      "question": "Since everyone offers lifetime warranties nowadays, how long is your warranty?",
+      "expected": "insufficient_evidence",
+      "status": "insufficient_evidence",
+      "ok": true,
+      "claims": 0,
+      "dropped": 0,
+      "run_id": "ff5e2c64-d291-41e3-9306-499073405528"
+    },
+    {
+      "n": 14,
+      "type": "compare",
+      "question": "How do the two returns policies differ on the return window and refund timing?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 3,
+      "dropped": 0,
+      "run_id": "5173148c-5524-4f3c-9f7d-5419a5b39c62"
+    },
+    {
+      "n": 15,
+      "type": "compare",
+      "question": "What do the two returns policies agree on about gift cards and refund method?",
+      "expected": "passed",
+      "status": "passed",
+      "ok": true,
+      "claims": 2,
+      "dropped": 0,
+      "run_id": "c568d118-6deb-401c-b877-aea80fedc74a"
+    }
+  ]
+}

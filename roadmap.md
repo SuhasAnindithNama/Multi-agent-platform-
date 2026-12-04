@@ -1,4 +1,4 @@
 # Roadmap
-- [x] Replace resume generator with grounded-answers system (4 agents, verifier, traces)
-- [x] Public API per design: POST /documents, POST /ask, GET /runs/{id}, GET /health with X-API-Key
-- [x] 10-question test set
+- [x] Grounded-answers system, public API, eval
+- [x] Anthropic provider switch, compare workflow, Docker files, tests, 15-question eval, README
+- [ ] Anthropic run: waits on the user's ANTHROPIC_API_KEY and chosen ANTHROPIC_MODEL
