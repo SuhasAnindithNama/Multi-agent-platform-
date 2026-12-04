@@ -1,0 +1,50 @@
+Cannot read termcap database;
+using dumb terminal settings.
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /dev-server/python-service/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /dev-server/python-service
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, langsmith-0.16.7
+collecting ... collected 37 items
+
+tests/test_api.py::test_all_endpoints_require_api_key[/health-get] PASSED [  2%]
+tests/test_api.py::test_all_endpoints_require_api_key[/documents-post] PASSED [  5%]
+tests/test_api.py::test_all_endpoints_require_api_key[/ask-post] PASSED  [  8%]
+tests/test_api.py::test_all_endpoints_require_api_key[/compare-post] PASSED [ 10%]
+tests/test_api.py::test_all_endpoints_require_api_key[/runs/00000000-0000-0000-0000-000000000001-get] PASSED [ 13%]
+tests/test_api.py::test_upload_ask_trace_readback PASSED                 [ 16%]
+tests/test_api.py::test_multipart_and_invalid_input PASSED               [ 18%]
+tests/test_core.py::test_chunking_800_characters_and_100_overlap PASSED  [ 21%]
+tests/test_core.py::test_chunking_preserves_content_and_boundaries PASSED [ 24%]
+tests/test_core.py::test_blank_text_produces_no_chunks PASSED            [ 27%]
+tests/test_core.py::test_invalid_chunk_settings_fail[0-0] PASSED         [ 29%]
+tests/test_core.py::test_invalid_chunk_settings_fail[800-800] PASSED     [ 32%]
+tests/test_core.py::test_invalid_chunk_settings_fail[800--1] PASSED      [ 35%]
+tests/test_core.py::test_uncited_claim_is_rejected PASSED                [ 37%]
+tests/test_core.py::test_unretrieved_citation_is_rejected_even_with_valid_citation PASSED [ 40%]
+tests/test_core.py::test_retrieved_labels_are_accepted PASSED            [ 43%]
+tests/test_core.py::test_retrieval_limits PASSED                         [ 45%]
+tests/test_models.py::test_required_model_configuration_fails_clearly[ANTHROPIC_API_KEY] PASSED [ 48%]
+tests/test_models.py::test_required_model_configuration_fails_clearly[ANTHROPIC_MODEL] PASSED [ 51%]
+tests/test_models.py::test_required_model_configuration_fails_clearly[GOOGLE_API_KEY] PASSED [ 54%]
+tests/test_models.py::test_no_other_provider_fallback PASSED             [ 56%]
+tests/test_models.py::test_database_must_be_postgresql PASSED            [ 59%]
+tests/test_models.py::test_anthropic_client_uses_selected_model PASSED   [ 62%]
+tests/test_models.py::test_one_retry_on_invalid_model_output PASSED      [ 64%]
+tests/test_models.py::test_invalid_model_output_twice_stops PASSED       [ 67%]
+tests/test_models.py::test_provider_error_is_not_schema_retry PASSED     [ 70%]
+tests/test_pipeline.py::test_ask_pipeline_returns_exact_stored_quotes_and_trace PASSED [ 72%]
+tests/test_pipeline.py::test_compare_rejects_unretrieved_citation_without_model_check PASSED [ 75%]
+tests/test_pipeline.py::test_answerer_gets_one_retry_with_reasons PASSED [ 78%]
+tests/test_pipeline.py::test_only_passing_claims_survive_after_retry PASSED [ 81%]
+tests/test_pipeline.py::test_compare_uses_unique_labels_and_both_stored_documents PASSED [ 83%]
+tests/test_pipeline.py::test_no_passages_stops_before_answerer PASSED    [ 86%]
+tests/test_pipeline.py::test_agent_failure_is_saved_in_trace PASSED      [ 89%]
+tests/test_pipeline.py::test_chroma_survives_reopen_and_deduplicates PASSED [ 91%]
+tests/test_pipeline.py::test_chroma_survives_process_restart PASSED      [ 94%]
+tests/test_pipeline.py::test_retrieval_top_six_and_distance_threshold PASSED [ 97%]
+tests/test_postgres.py::test_postgresql_migration_and_api_trace_persistence PASSED [100%]
+
+============================= 37 passed in 11.13s ==============================

@@ -40,3 +40,8 @@ use the editor.
 - Ask and compare share the same planner/retriever/answerAndVerify functions; runs and run_steps record workflow, runs record provider/model — do not fork agent code per workflow.
 - README "Eval results" is generated from eval/results.json by eval/readme.ts — never hand-write eval numbers.
 - Sign-in is email/password via Lovable Cloud; the app lives under src/routes/_authenticated/ — only signed-in users spend AI credits.
+
+## Standalone Python service
+- Keep `python-service/` independent of the TypeScript app and Lovable Cloud schema: it uses its own PostgreSQL traces, persistent local ChromaDB, LangChain Anthropic agents and Google embeddings, so adding it cannot alter hosted data or routes.
+- Python ask and compare share the same fixed Planner → Retriever → Answerer → Verifier pipeline; code resolves quotes from stored passages and rejects uncited or unretrieved labels before model verification.
+- Python evaluation uses `EVAL_TARGET=python` and writes `eval/results.python.json`; never overwrite the TypeScript results or infer live evaluation numbers from mocked tests.

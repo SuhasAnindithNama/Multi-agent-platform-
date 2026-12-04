@@ -1,0 +1,1 @@
+"""Standalone grounded-answers service. No TypeScript or Lovable Cloud dependencies."""

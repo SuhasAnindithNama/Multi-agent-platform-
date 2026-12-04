@@ -1,0 +1,31 @@
+[project]
+name = "grounded-answers-python"
+version = "0.1.0"
+description = "Independent grounded-answers API with LangChain, ChromaDB and PostgreSQL traces"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "langchain-core>=1.0,<2",
+  "langchain-anthropic>=1.0,<2",
+  "langchain-google-genai>=4.0,<5",
+  "chromadb>=1.0,<2",
+  "sqlalchemy>=2.0,<3",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.10,<3",
+  "python-multipart>=0.0.20,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "httpx>=0.28,<1", "ruff>=0.12,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

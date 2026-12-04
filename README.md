@@ -93,7 +93,74 @@ Matched expected outcome: **15/15** · passed grounding: 12 · insufficient_evid
 | 15 | compare | What do the two returns policies agree on about gift cards and refund method? | passed | passed | PASS |
 <!-- EVAL:END -->
 
-## What is and is not included
+## Python service
+
+The independent `python-service/` code was written by an AI coding assistant at the owner's direction. **It has not been deployed to AWS. Its acceptance status is awaiting the owner's confirmation; it is not marked tested until the owner confirms it.** The hosted TypeScript app, its routes, Cloud tables and existing tests are unchanged.
+
+The Python API uses Python 3.12, FastAPI, LangChain (`langchain-core`, `langchain-anthropic`, `langchain-google-genai`), Anthropic agents only, Google `models/gemini-embedding-2` embeddings, persistent local ChromaDB and a separate PostgreSQL database accessed through SQLAlchemy. It does not use Lovable Cloud or share the hosted app's documents. Planner → Retriever → Answerer → Verifier is shared by ask and compare. Retrieval selects top 6 per sub-question (per document for compare), with cosine distance ≤ 0.6. Chunks are about 800 characters with 100 overlap. Quotes are copied from stored text; failed verification permits one Answerer retry, then returns only passing claims with `insufficient_evidence`.
+
+### Python setup
+
+From `python-service/`, copy `.env.example` to `.env` and fill in every value:
+- `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (use `claude-haiku-4-5`), `GOOGLE_API_KEY` and a separate `GROUNDED_API_KEY` you choose for this service. Missing model settings fail explicitly; no alternate model provider or fallback is configured.
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` for the separate Compose database. Choose your own strong password.
+- `DATABASE_URL` in the form `postgresql+psycopg://USER:URL_ENCODED_PASSWORD@postgres:5432/DATABASE`, matching those values. For a locally installed PostgreSQL database, use its hostname instead. Never point this migration at the hosted app's database or an existing database with conflicting tables.
+- `CHROMA_DIR=/data/chroma` for Docker (the persistent named volume). For running without Docker, choose an absolute writable local directory.
+
+```bash
+# From python-service/
+docker compose up -d --build
+```
+
+Compose contains the API, PostgreSQL, a PostgreSQL data volume and a ChromaDB volume. The API runs the versioned SQL migration from `python-service/migrations/` before starting; the PostgreSQL login owns its trace tables. The API binds to localhost port 8000 and PostgreSQL is not exposed publicly. Use a TLS reverse proxy if exposing the API externally. Keep the single API worker for embedded ChromaDB; do not run multiple containers against the same local Chroma directory. Do not remove the volumes if you want to retain data.
+
+Without Docker, install [uv](https://docs.astral.sh/uv/) and run:
+
+```bash
+uv sync --frozen --python 3.12
+uv run --env-file .env python -m grounded.migrate
+uv run --env-file .env uvicorn grounded.api:app --host 127.0.0.1 --port 8000
+```
+
+### Python API and checks
+
+All five endpoints require `X-API-Key: $GROUNDED_API_KEY`, including health:
+
+| Method | Python path | Body / response |
+|---|---|---|
+| POST | /documents | JSON `{name,text}` or multipart `file`; `{document_id,chunk_count,duplicate}` |
+| POST | /ask | `{question}`; `{run_id,status,answer,reason?}` |
+| POST | /compare | `{question,document_a,document_b}`; same run envelope, `answer:{agreements,differences}` |
+| GET | /runs/{id} | `{run,steps,claim_checks}` matching the TypeScript trace projections |
+| GET | /health | `{database,vector_store}` dependency status; does not claim external AI availability |
+
+The recorded local pytest execution output is in [`python-service/test-output.txt`](python-service/test-output.txt). It ran on Python 3.12 with mocked model calls and embeddings, real local ChromaDB, SQLite for isolated unit traces, and a separate local PostgreSQL database for migration, ask/compare and trace read-back checks. No live Anthropic or Google requests were made by these tests. Docker itself was not built or run, and no live Python-service AI evaluation has been run. These observations do not mark the service accepted as tested; owner confirmation is still required.
+
+```bash
+# From python-service/: no AI keys needed for mocked tests
+uv run pytest -v
+# Optional real PostgreSQL check: provide a dedicated LOCAL database ending in _test
+PYTHON_TEST_DATABASE_URL=... uv run pytest -v
+# From the repository root: checks evaluation target paths/output isolation
+bun test eval/target.test.ts
+```
+
+### Python evaluation
+
+Run the same 15 questions against your separately running Python service from the repository root:
+
+```bash
+EVAL_TARGET=python BASE_URL=http://localhost:8000 GROUNDED_API_KEY=... bun eval/run.ts
+```
+
+This requires your real Anthropic and Google keys on the service, a reachable Python API and its caller key. It writes `eval/results.python.json` and generates only the Python section below; the existing `eval/results.json` and TypeScript result table are preserved. No Python result file or numbers are fabricated before a real run.
+
+#### Python eval results
+<!-- EVAL:PYTHON:START -->
+_No Python-service AI evaluation has been run._
+<!-- EVAL:PYTHON:END -->
+
+## What is and is not included in the hosted TypeScript app
 - Built with AI coding assistance (Lovable), December 2026.
 - TypeScript on TanStack Start, not Python/FastAPI.
 - pgvector on Postgres, not ChromaDB.
