@@ -157,7 +157,27 @@ This requires your real Anthropic and Google keys on the service, a reachable Py
 
 #### Python eval results
 <!-- EVAL:PYTHON:START -->
-_No Python-service AI evaluation has been run._
+Run 2026-12-04T07:11:47.302Z against http://localhost:8000 · provider `anthropic` · model `claude-haiku-4-5` (from `eval/results.python.json`).
+
+Matched expected outcome: **15/15** · passed grounding: 12 · insufficient_evidence: 3 · errors: 0 · claims dropped by Verifier: 2
+
+| # | Type | Question | Expected | Got | Result |
+|---|---|---|---|---|---|
+| 1 | ask | How long do refunds take after you receive my return? | passed | passed | PASS |
+| 2 | ask | How many days do I have to return an item? | passed | passed | PASS |
+| 3 | ask | Can I return a gift card? | passed | passed | PASS |
+| 4 | ask | How much does express shipping cost? | passed | passed | PASS |
+| 5 | ask | Is standard shipping free, and when? | passed | passed | PASS |
+| 6 | ask | Do you ship to Germany? | passed | passed | PASS |
+| 7 | ask | How do I start a return? | passed | passed | PASS |
+| 8 | ask | Are shipping fees refunded when I return an item? | passed | passed | PASS |
+| 9 | ask | What is the cutoff time for same-day shipping? | passed | passed | PASS |
+| 10 | ask | How long does standard shipping take? | passed | passed | PASS |
+| 11 | ask | What is the CEO's name? | insufficient_evidence | insufficient_evidence | PASS |
+| 12 | ask | What is your phone number for customer support? | insufficient_evidence | insufficient_evidence | PASS |
+| 13 | ask | Since everyone offers lifetime warranties nowadays, how long is your warranty? | insufficient_evidence | insufficient_evidence | PASS |
+| 14 | compare | How do the two returns policies differ on the return window and refund timing? | passed | passed | PASS |
+| 15 | compare | What do the two returns policies agree on about gift cards and refund method? | passed | passed | PASS |
 <!-- EVAL:PYTHON:END -->
 
 ## What is and is not included in the hosted TypeScript app

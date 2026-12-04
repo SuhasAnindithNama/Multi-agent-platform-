@@ -2,6 +2,7 @@
 // TypeScript: BASE_URL=https://<app> GROUNDED_API_KEY=... bun eval/run.ts
 // Python: EVAL_TARGET=python BASE_URL=http://localhost:8000 GROUNDED_API_KEY=... bun eval/run.ts
 // Writes separate target results, then refreshes that target's README section from them.
+import { fileURLToPath } from "url";
 import { readdirSync, readFileSync, writeFileSync } from "fs";
 import { writeReadme } from "./readme";
 import { evalConfig } from "./target";
@@ -12,7 +13,7 @@ const api = `${base}${prefix}`;
 const key = process.env["GROUNDED_API_KEY"] ?? "";
 if (!key) throw new Error("Set GROUNDED_API_KEY");
 const h = { "X-API-Key": key, "Content-Type": "application/json" };
-const here = (p: string) => new URL(p, import.meta.url).pathname;
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 const ids: Record<string, string> = {};
 for (const f of readdirSync(here("./docs/"))) {

@@ -1,11 +1,12 @@
 // Rewrites the README "Eval results" section from eval/results.json. Leaves it empty if no results exist.
+import { fileURLToPath } from "url";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import type { EvalTarget } from "./target";
 
 export function writeReadme(target: EvalTarget = "typescript") {
-  const readme = new URL("../README.md", import.meta.url).pathname;
+  const readme = fileURLToPath(new URL("../README.md", import.meta.url));
   const resultsFile = target === "python" ? "results.python.json" : "results.json";
-  const resultsPath = new URL(`./${resultsFile}`, import.meta.url).pathname;
+  const resultsPath = fileURLToPath(new URL(`./${resultsFile}`, import.meta.url));
   const s = readFileSync(readme, "utf8");
   let body = "_No eval has been run yet._";
   if (existsSync(resultsPath)) {
